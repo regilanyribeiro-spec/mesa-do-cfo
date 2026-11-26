@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mesa do CFO</title>
+<style>
+:root{--bg:#F2F5F7;--surf:#FFFFFF;--ink:#13283B;--mut:#5B6B79;--line:#D5DDE3;--acc:#0B7A75;--acc-ink:#FFFFFF;--ok:#1B7F4B;--bad:#B4361E;--okbg:#E3F4EA;--badbg:#FBE7E2;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1A24;--surf:#16262F;--ink:#E7EEF3;--mut:#9DB0BF;--line:#2A3E4B;--acc:#3FC1B8;--acc-ink:#06201E;--ok:#6BD39B;--bad:#FF8E78;--okbg:#14352A;--badbg:#3C2019;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1A24;--surf:#16262F;--ink:#E7EEF3;--mut:#9DB0BF;--line:#2A3E4B;--acc:#3FC1B8;--acc-ink:#06201E;--ok:#6BD39B;--bad:#FF8E78;--okbg:#14352A;--badbg:#3C2019;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px 16px 48px}
+h1{font:700 28px/1.15 Georgia,"Times New Roman",serif;margin:8px 0 4px}
+h2{font:700 20px/1.25 Georgia,serif;margin:0 0 12px}
+.sub{color:var(--mut);margin:0 0 16px;font-size:14px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:16px}
+.tab{flex:1;padding:12px 4px;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;color:var(--mut);font:600 15px system-ui,sans-serif;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+button{font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:8px;padding:12px 18px;font-weight:600;cursor:pointer}
+.btn.ghost{background:none;color:var(--acc);border:1.5px solid var(--acc)}
+.seg{display:inline-flex;border:1.5px solid var(--acc);border-radius:8px;overflow:hidden;margin-bottom:16px}
+.seg button{background:none;border:0;color:var(--acc);padding:8px 16px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.opt{display:block;width:100%;text-align:left;background:var(--surf);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:12px;margin:8px 0;cursor:pointer}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.exp{margin-top:12px;padding:12px;border-left:4px solid var(--acc);background:var(--bg);border-radius:4px;font-size:15px}
+.prog{color:var(--mut);font-size:14px;margin-bottom:8px}
+.flash{min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;font-size:18px}
+.flash.back{background:var(--okbg);border-color:var(--ok);font-size:16px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut);flex:1 1 140px}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:10px;width:100%}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:700}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.neg{color:var(--bad)}
+.big{font:700 32px Georgia,serif;color:var(--acc)}
+.note{font-size:13px;color:var(--mut)}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Mesa do CFO</h1>
+<p class="sub">Mercado Financeiro e de Capitais: estude, calcule e simule o caso da Confeitaria Aliança.</p>
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" aria-selected="true" data-t="estudo">Estudo</button>
+<button class="tab" role="tab" aria-selected="false" data-t="calc">Calculadoras</button>
+<button class="tab" role="tab" aria-selected="false" data-t="sim">Simulador</button>
+</div>
+
+<section id="estudo">
+<div class="seg"><button id="mq" aria-pressed="true">Quiz</button><button id="mf" aria-pressed="false">Flashcards</button></div>
+<div id="study"></div>
+</section>
+
+<section id="calc" class="hide">
+<div class="card">
+<h2>Benefício fiscal da dívida</h2>
+<p class="note">Compara duas empresas iguais, uma sem dívida e outra com dívida (Lucro Real).</p>
+<div class="row">
+<label>Lucro operacional (EBIT)<input id="b_ebit" type="number" inputmode="decimal" value="100000"></label>
+<label>Juros pagos<input id="b_jur" type="number" inputmode="decimal" value="20000"></label>
+<label>Alíquota de IR (%)<input id="b_aliq" type="number" inputmode="decimal" value="34"></label>
+</div>
+<div class="scroll"><table id="b_out"></table></div>
+<p id="b_txt" class="exp"></p>
+</div>
+<div class="card">
+<h2>WACC</h2>
+<p class="note">Custo médio ponderado de capital: a taxa mínima que um projeto precisa superar.</p>
+<div class="row">
+<label>Capital próprio na estrutura (%)<input id="w_e" type="number" inputmode="decimal" value="60"></label>
+<label>Custo do capital próprio, Ke (%)<input id="w_ke" type="number" inputmode="decimal" value="20"></label>
+<label>Custo da dívida, Ki (%)<input id="w_ki" type="number" inputmode="decimal" value="14"></label>
+<label>Alíquota de IR (%)<input id="w_t" type="number" inputmode="decimal" value="34"></label>
+<label>Retorno do projeto (%)<input id="w_p" type="number" inputmode="decimal" value="15"></label>
+</div>
+<div class="big" id="w_val"></div>
+<p id="w_txt" class="exp"></p>
+</div>
+</section>
+
+<section id="sim" class="hide">
+<div class="card">
+<h2>Confeitaria Aliança: escolha a captação</h2>
+<p class="note">Valores de exemplo, ajuste à vontade. Os juros são anuais e os números são ilustrativos, não vêm do material.</p>
+<div class="row">
+<label>EBIT anual (R$)<input id="s_ebit" type="number" inputmode="decimal" value="900000"></label>
+<label>Valor captado (R$)<input id="s_val" type="number" inputmode="decimal" value="5000000"></label>
+<label>CDI (% a.a.)<input id="s_cdi" type="number" inputmode="decimal" value="14.5"></label>
+<label>Alíquota de IR (%)<input id="s_t" type="number" inputmode="decimal" value="34"></label>
+</div>
+<div class="row">
+<label>A: spread do banco sobre o CDI (%)<input id="s_spa" type="number" inputmode="decimal" value="3"></label>
+<label>B: prêmio dos investidores sobre o CDI (%)<input id="s_spb" type="number" inputmode="decimal" value="1.5"></label>
+<label>B: custos de emissão por ano (%)<input id="s_cb" type="number" inputmode="decimal" value="1"></label>
+<label>C: retorno exigido pelos sócios, Ke (%)<input id="s_ke" type="number" inputmode="decimal" value="20"></label>
+</div>
+<div class="scroll"><table id="s_out"></table></div>
+<p id="s_txt" class="exp"></p>
+<p class="note">Simplificações: custos de emissão tratados como despesa financeira anual; sem lucro tributável, não há IR nem economia fiscal.</p>
+</div>
+</section>
+</main>
+
+<script>
+const Q=[
+{q:"Quem calcula o IPCA e o que ele mede?",o:["FGV, preços no atacado","IBGE, preços no varejo ao consumidor","Banco Central, taxa de juros","CVM, preços de ações"],a:1,e:"O IPCA é calculado pelo IBGE e mede os preços no varejo, o que o consumidor paga. É o índice oficial de inflação."},
+{q:"O IGP-M, calculado pela FGV, pesa mais qual tipo de preço?",o:["Atacado e insumos de quem produz","Aluguel residencial","Tarifas bancárias","Preço de ações"],a:0,e:"O IGP-M reflete mais o custo de produção (atacado). Por isso a Confeitaria sente o IGP-M nos custos e o IPCA nos preços de venda."},
+{q:"Se o COPOM mantém a Selic alta, o que acontece com o CDI?",o:["Cai bastante","Fica estável e sem relação com a Selic","Acompanha a Selic, ficando um pouco abaixo","É fixado pela CVM"],a:2,e:"O CDI anda colado na Selic. Com Selic alta, os empréstimos atrelados ao CDI ficam mais caros."},
+{q:"Por que o capital próprio (Ke) é a fonte mais cara?",o:["O sócio recebe primeiro","O sócio é o último a receber e assume o risco total","O Ke tem juros fixos","O Ke não tem custo"],a:1,e:"O sócio tem retorno residual: fica com a sobra e perde tudo se a empresa quebrar. Por isso exige prêmio de risco maior."},
+{q:"Uma empresa no Lucro Real paga R$ 20.000 de juros com IR de 34%. Qual a economia de imposto?",o:["R$ 3.400","R$ 6.800","R$ 13.200","R$ 20.000"],a:1,e:"34% de R$ 20.000 = R$ 6.800. O custo efetivo do juro cai para R$ 13.200."},
+{q:"Se o WACC é 12% a.a., um projeto que rende 10% a.a. faz o quê?",o:["Gera valor econômico (EVA)","Destrói valor","Não muda nada","Zera o imposto"],a:1,e:"O WACC é a taxa mínima de atratividade (TMA). Projeto abaixo dele destrói valor."},
+{q:"Quem regula e fiscaliza as ofertas de debêntures?",o:["Bacen","IBGE","CVM","FGV"],a:2,e:"A CVM regula o mercado de valores mobiliários. O Bacen supervisiona bancos e conduz a política monetária."},
+{q:"Para proteger R$ 20.000 da inflação em renda fixa, qual é um bom exemplo?",o:["Prefixado muito longo","Conta corrente","Tesouro IPCA+","Dinheiro parado"],a:2,e:"O Tesouro IPCA+ paga a inflação mais uma taxa. Tesouro Selic e CDB de 100% do CDI também acompanham os juros."}
+];
+const $=id=>document.getElementById(id);
+const R=n=>(isFinite(n)?n:0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+const P=n=>(isFinite(n)?n:0).toLocaleString("pt-BR",{maximumFractionDigits:2})+"%";
+const v=id=>parseFloat($(id).value)||0;
+const cl=n=>n<0?' class="neg"':'';
+
+/* Abas */
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===b));
+ ["estudo","calc","sim"].forEach(s=>$(s).classList.toggle("hide",s!==b.dataset.t));
+});
+
+/* Estudo */
+let mode="quiz",qi=0,score=0,done=false,fi=0,flip=false;
+function setMode(m){mode=m;$("mq").setAttribute("aria-pressed",m==="quiz");$("mf").setAttribute("aria-pressed",m==="flash");qi=0;score=0;done=false;fi=0;flip=false;drawStudy()}
+$("mq").onclick=()=>setMode("quiz");$("mf").onclick=()=>setMode("flash");
+function drawStudy(){
+ const el=$("study");
+ if(mode==="quiz"){
+  if(qi>=Q.length){el.innerHTML=`<div class="card"><h2>Resultado</h2><div class="big">${score} de ${Q.length}</div><p>${score>=7?"Muito bem, você domina o conteúdo.":score>=4?"Bom caminho. Refaça e revise as explicações.":"Releia o material e tente de novo."}</p><button class="btn" id="again">Refazer quiz</button></div>`;$("again").onclick=()=>setMode("quiz");return}
+  const q=Q[qi];
+  el.innerHTML=`<div class="card"><div class="prog">Pergunta ${qi+1} de ${Q.length}</div><h2>${q.q}</h2>${q.o.map((t,i)=>`<button class="opt" data-i="${i}">${t}</button>`).join("")}<div id="fb"></div></div>`;
+  el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+   if(done)return;done=true;const i=+b.dataset.i;
+   if(i===q.a)score++;
+   el.querySelectorAll(".opt").forEach((x,j)=>{if(j===q.a)x.classList.add("ok");else if(j===i)x.classList.add("bad")});
+   $("fb").innerHTML=`<div class="exp"><b>${i===q.a?"Correto.":"Não foi dessa vez."}</b> ${q.e}</div><p><button class="btn" id="nx">${qi+1<Q.length?"Próxima":"Ver resultado"}</button></p>`;
+   $("nx").onclick=()=>{qi++;done=false;drawStudy()};
+  });
+ }else{
+  const q=Q[fi];
+  el.innerHTML=`<div class="prog">Cartão ${fi+1} de ${Q.length}. Toque para virar.</div><div class="card flash ${flip?"back":""}" id="fc" tabindex="0" role="button">${flip?`<div><b>${q.o[q.a]}</b><br><br>${q.e}</div>`:q.q}</div><div class="row"><button class="btn ghost" id="pv">Anterior</button><button class="btn" id="nf">Próximo</button></div>`;
+  const f=()=>{flip=!flip;drawStudy()};
+  $("fc").onclick=f;$("fc").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}};
+  $("pv").onclick=()=>{fi=(fi-1+Q.length)%Q.length;flip=false;drawStudy()};
+  $("nf").onclick=()=>{fi=(fi+1)%Q.length;flip=false;drawStudy()};
+ }
+}
+
+/* Benefício fiscal */
+function calcB(){
+ const e=v("b_ebit"),j=v("b_jur"),t=v("b_aliq")/100;
+ const a={l:e,ir:Math.max(0,e)*t},b={l:e-j,ir:Math.max(0,e-j)*t};
+ const lla=a.l-a.ir,llb=b.l-b.ir,eco=a.ir-b.ir;
+ $("b_out").innerHTML=`<tr><th></th><th>Sem dívida</th><th>Com dívida</th></tr>
+ <tr><td>EBIT</td><td>${R(e)}</td><td>${R(e)}</td></tr>
+ <tr><td>(−) Juros</td><td>${R(0)}</td><td>${R(-j)}</td></tr>
+ <tr><td>LAIR</td><td>${R(a.l)}</td><td>${R(b.l)}</td></tr>
+ <tr><td>(−) IR</td><td>${R(-a.ir)}</td><td>${R(-b.ir)}</td></tr>
+ <tr class="tot"><td>Lucro líquido</td><td${cl(lla)}>${R(lla)}</td><td${cl(llb)}>${R(llb)}</td></tr>`;
+ $("b_txt").innerHTML=`A economia de IR é <b>${R(eco)}</b>. O juro de ${R(j)} custa de fato <b>${R(j-eco)}</b> à empresa: o governo arca com parte da conta.`;
+}
+/* WACC */
+function calcW(){
+ const e=v("w_e")/100,d=1-e,ke=v("w_ke"),ki=v("w_ki"),t=v("w_t")/100,p=v("w_p");
+ const w=e*ke+d*ki*(1-t);
+ $("w_val").textContent="WACC: "+P(w)+" a.a.";
+ $("w_txt").innerHTML=`Dívida na estrutura: ${P(d*100)}. Custo da dívida após IR: ${P(ki*(1-t))}. Um projeto de ${P(p)} ${p>w?`<b>gera valor</b>, pois supera o WACC em ${P(p-w)}.`:p<w?`<b>destrói valor</b>, pois fica ${P(w-p)} abaixo do WACC.`:"apenas empata com o WACC."}`;
+}
+/* Simulador */
+function calcS(){
+ const e=v("s_ebit"),val=v("s_val"),cdi=v("s_cdi"),t=v("s_t")/100,ke=v("s_ke");
+ const ops=[["A: Banco (CDI + spread)",val*(cdi+v("s_spa"))/100],["B: Debêntures (CVM)",val*(cdi+v("s_spb")+v("s_cb"))/100],["C: Capital próprio",0]];
+ const r=ops.map(([n,j])=>{const l=e-j,ir=Math.max(0,l)*t,ll=l-ir;return{n,j,l,ir,ll,custo:j>0?(l>0?j*(1-t):j):val*ke/100}});
+ const th=r.map(x=>`<th>${x.n}</th>`).join("");
+ const row=(lbl,f,c)=>`<tr${c?' class="tot"':""}><td>${lbl}</td>${r.map(x=>`<td${cl(f(x))}>${R(f(x))}</td>`).join("")}</tr>`;
+ $("s_out").innerHTML=`<tr><th></th>${th}</tr>`+row("EBIT",()=>e)+row("(−) Despesa financeira",x=>-x.j)+row("LAIR",x=>x.l)+row("(−) IR",x=>-x.ir)+row("Lucro líquido",x=>x.ll,1)+row("Custo anual do recurso*",x=>x.custo);
+ const best=r.slice(0,2).reduce((a,b)=>a.ll>=b.ll?a:b);
+ $("s_txt").innerHTML=`Entre dívidas, <b>${best.n.split(":")[0]}</b> deixa o maior lucro líquido (${R(best.ll)}). Com EBIT de ${R(e)}, a despesa financeira da Opção A consome <b>${P(e>0?r[0].j/e*100:0)}</b> do lucro operacional. *Na Opção C o custo é o retorno que os sócios exigem: ele não aparece na DRE, mas existe e não gera benefício fiscal.`;
+}
+["b_ebit","b_jur","b_aliq"].forEach(i=>$(i).oninput=calcB);
+["w_e","w_ke","w_ki","w_t","w_p"].forEach(i=>$(i).oninput=calcW);
+["s_ebit","s_val","s_cdi","s_t","s_spa","s_spb","s_cb","s_ke"].forEach(i=>$(i).oninput=calcS);
+drawStudy();calcB();calcW();calcS();
+</script>
+</body>
+</html>
